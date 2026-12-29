@@ -32,6 +32,18 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="km">
       <body>
+        <script dangerouslySetInnerHTML={{ __html: `
+          (function() {
+            if (typeof window !== 'undefined' && typeof sessionStorage !== 'undefined') {
+              document.addEventListener('click', function() {
+                sessionStorage.setItem('user-interaction', 'true');
+              }, { once: true });
+              document.addEventListener('keydown', function() {
+                sessionStorage.setItem('user-interaction', 'true');
+              }, { once: true });
+            }
+          })();
+        ` }} />
         <div className="site-shell">{children}<SiteFooter /></div>
       </body>
     </html>
