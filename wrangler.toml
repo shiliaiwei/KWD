@@ -1,0 +1,7 @@
+name = "weikwd-road-safety"
+type = "javascript"
+compatibility_date = "2024-01-01"
+
+[env.production]
+name = "weikwd-production"
+vars = { ENVIRONMENT = "production", API_BASE = "https://weikwd.pages.dev" }

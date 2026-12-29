@@ -6,7 +6,7 @@ export function SiteFooter() {
       <Link href="/" className="footer-brand" aria-label="KWD ទំព័រដើម">KWD<span className="brand-dot">.</span></Link>
       <div className="footer-links">
         <Link href="/privacy/">គោលការណ៍ឯកជនភាព</Link>
-        <a href="https://www.kesararamwithdigital.tech/" target="_blank" rel="noopener noreferrer">
+        <a href="https://kesararamwithdigital.vercel.app/" target="_blank" rel="noopener noreferrer">
           បង្កើតដោយ Kesara Ram With Digital ↗
         </a>
         <span className="footer-credit">WEI</span>
