@@ -7,15 +7,15 @@ const siteUrl = "https://weikwd.pages.dev";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "សុវត្ថិភាពចរាចរណ៍ | KWD", template: "%s | KWD" },
-  description: "ស្វែងយល់អំពីសញ្ញាចរាចរណ៍ ២៤៧ សញ្ញា ក្នុង ១៥ ប្រភេទ ជាភាសាខ្មែរ។",
-  applicationName: "KWD Road Safety",
+  title: { default: "សុវត្ថិភាពចរាចរណ៍ | WEI", template: "%s | WEI" },
+  description: "សញ្ញាចរាចរណ៍ ២៤៧ សញ្ញា ក្នុង ១៥ ប្រភេទ ជាភាសាខ្មែរ។",
+  applicationName: "WEI Road Safety",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "km_KH",
-    siteName: "KWD Road Safety",
-    title: "សុវត្ថិភាពចរាចរណ៍ | KWD",
+    siteName: "WEI Road Safety",
+    title: "សុវត្ថិភាពចរាចរណ៍ | WEI",
     description: "សញ្ញាចរាចរណ៍ ២៤៧ ក្នុង ១៥ ក្រុម",
     url: siteUrl,
   },
@@ -32,7 +32,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="km">
       <body>
-        <div className="site-shell">{children}<SiteFooter /></div>
+        <div className="site-shell">
+          {children}
+          <SiteFooter />
+        </div>
       </body>
     </html>
   );

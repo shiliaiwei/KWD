@@ -1,14 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Download } from "@keyline-icons/react/two-tone";
+import { initHumanInteractionGuard, isVerifiedHumanAction } from "@/lib/human-guard";
 
 type Props = { code: string; sourceUrl: string };
 
 export function DownloadImageButton({ code, sourceUrl }: Props) {
   const [busy, setBusy] = useState(false);
 
-  async function download() {
+  useEffect(() => {
+    initHumanInteractionGuard();
+  }, []);
+
+  async function download(event: MouseEvent<HTMLButtonElement>) {
+    if (!isVerifiedHumanAction(event)) {
+      return;
+    }
+
     setBusy(true);
     const pngUrl = sourceUrl.replace(/\.(svg|png|jpe?g|webp)([?#].*)?$/i, ".png");
     try {
@@ -23,11 +32,23 @@ export function DownloadImageButton({ code, sourceUrl }: Props) {
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 4000);
     } catch {
-      window.open(sourceUrl, "_blank", "noopener,noreferrer");
+      // Blocked or unavailable; do not bypass download restriction.
     } finally {
       setBusy(false);
     }
   }
 
-  return <button className="action-button" type="button" onClick={download} disabled={busy} aria-label="ទាញយករូបភាព PNG" title="ទាញយករូបភាព PNG"><Download /><span>{busy ? "កំពុងទាញយក" : "ទាញយក PNG"}</span></button>;
+  return (
+    <button
+      className="action-button"
+      type="button"
+      onClick={download}
+      disabled={busy}
+      aria-label="ទាញយករូបភាព PNG"
+      title="ទាញយករូបភាព PNG"
+    >
+      <Download />
+      <span>{busy ? "កំពុងទាញយក" : "ទាញយក PNG"}</span>
+    </button>
+  );
 }
