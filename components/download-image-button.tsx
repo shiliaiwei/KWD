@@ -9,6 +9,11 @@ export function DownloadImageButton({ code, sourceUrl }: Props) {
   const [busy, setBusy] = useState(false);
 
   async function download() {
+    if (!isHumanUser()) {
+      console.warn("Download restricted to human users");
+      return;
+    }
+
     setBusy(true);
     const pngUrl = sourceUrl.replace(/\.(svg|png|jpe?g|webp)([?#].*)?$/i, ".png");
     try {
@@ -27,6 +32,14 @@ export function DownloadImageButton({ code, sourceUrl }: Props) {
     } finally {
       setBusy(false);
     }
+  }
+
+  function isHumanUser(): boolean {
+    if (typeof navigator === "undefined") return false;
+    const isBot = /bot|crawler|spider|scraper|curl|wget|python|java(?!script)|perl|php|ruby|go|rust|c\+\+|c#|javascript|fetch|axios/i.test(navigator.userAgent);
+    if (isBot) return false;
+    const hasInteracted = sessionStorage.getItem("user-interaction") === "true";
+    return hasInteracted;
   }
 
   return <button className="action-button" type="button" onClick={download} disabled={busy} aria-label="ទាញយករូបភាព PNG" title="ទាញយករូបភាព PNG"><Download /><span>{busy ? "កំពុងទាញយក" : "ទាញយក PNG"}</span></button>;
