@@ -1,0 +1,29 @@
+{
+  "name": "weikwd-road-safety",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "predev": "node scripts/sync-public-data.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/sync-public-data.mjs && node scripts/check-data.mjs",
+    "build": "next build",
+    "start": "next start",
+    "smoke": "node scripts/smoke.mjs",
+    "typecheck": "tsc --noEmit",
+    "check:data": "node scripts/check-data.mjs"
+  },
+  "dependencies": {
+    "@keyline-icons/react": "4.1.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.0.0",
+    "wrangler": "^4.172.1"
+  }
+}

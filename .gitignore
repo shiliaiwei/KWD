@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+.cloudflare/
+artifacts/
+public/road-signs.json
+AGENTS.md
+.env*
+*.tsbuildinfo
