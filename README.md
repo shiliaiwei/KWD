@@ -11,6 +11,7 @@ Khmer-first, static Next.js catalog of 247 Cambodian road safety signs. The site
 - `app/signs/[code]/page.tsx` statically generates one search-indexable page per sign, including the full original data.
 - `app/privacy/page.tsx`, `app/sitemap.ts`, and `app/robots.ts` provide privacy and discovery pages.
 - Google Sans Khmer Loopless is self-hosted from Google Fonts under the included OFL license. Keyline two-tone icons are bundled at build time.
+- `legacy-site/` holds the original Skill Studio static site after its road safety section was moved. It is deployed separately to `weidesignrule.pages.dev` and retains the unrelated design lists and feed.
 
 No server-side API or database is required for the current catalog. Adding one later does not require changing the sign schema or URL format.
 

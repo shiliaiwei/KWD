@@ -3,6 +3,7 @@ node_modules/
 out/
 .cloudflare/
 artifacts/
+migration/
 public/road-signs.json
 AGENTS.md
 .env*
