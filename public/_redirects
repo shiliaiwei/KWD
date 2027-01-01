@@ -1,3 +1,0 @@
-# Keep canonical trailing-slash URLs for generated pages.
-/privacy /privacy/ 301
-/signs/:code /signs/:code/ 301
