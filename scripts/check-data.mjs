@@ -9,6 +9,7 @@ const source = JSON.parse(readFileSync("data/source.json", "utf8"));
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 const codes = new Set(signs.map((sign) => sign.sign_metadata.topic_code));
 const groups = new Set(signs.map((sign) => sign.sign_metadata.sub_group));
+const characterProfiles = new Map();
 const imageReference = /\b(?:reference|attached|uploaded|provided|input|source) images?\b|\(image [a-z]\)|\.(?:svg|png|jpe?g|webp)\b/i;
 
 if (signs.length !== 247 || source.count !== signs.length) throw new Error("Sign count changed");
@@ -28,11 +29,35 @@ for (const sign of signs) {
   if (!sign.master_video_prompt || !sign.synchronized_dialogue_script?.lines?.length) {
     throw new Error(`Incomplete sign: ${data.topic_code}`);
   }
+  const { instructor, child, supporting_children, animals } = sign.cast;
+  const people = [...(instructor ? [instructor] : []), child, ...supporting_children];
+  const cast = [...people, ...animals];
+  if (new Set(cast.map(({ name }) => name)).size !== cast.length) {
+    throw new Error(`Duplicate character: ${data.topic_code}`);
+  }
+  for (const { name, role, prompt } of cast) {
+    if (!name || !role || !prompt?.includes(name) || !sign.master_video_prompt.includes(prompt)) {
+      throw new Error(`Missing character details for ${name}: ${data.topic_code}`);
+    }
+    if (characterProfiles.has(name) && characterProfiles.get(name) !== prompt) {
+      throw new Error(`Inconsistent appearance for ${name}: ${data.topic_code}`);
+    }
+    characterProfiles.set(name, prompt);
+  }
+  if (data.sub_group === "Traffic Police Signals" && instructor?.role !== "Traffic police officer") {
+    throw new Error(`Missing traffic officer: ${data.topic_code}`);
+  }
+  const lines = sign.synchronized_dialogue_script.lines;
+  const quotes = Array.from(sign.master_video_prompt.matchAll(/"([^"]+)"/g), (match) => match[1]);
+  if (quotes.length !== lines.length || lines.some(({ speaker, dialogue }, index) =>
+    !people.some(({ name }) => name === speaker) || dialogue !== quotes[index]
+  )) {
+    throw new Error(`Dialogue does not match the cast or prompt: ${data.topic_code}`);
+  }
   const promptText = [
     sign.master_video_prompt,
-    sign.cast.instructor.prompt,
-    sign.cast.child.prompt,
-    ...sign.synchronized_dialogue_script.lines.flatMap(({ action, dialogue }) => [action, dialogue]),
+    ...cast.map(({ prompt }) => prompt),
+    ...lines.flatMap(({ action, dialogue }) => [action, dialogue]),
   ];
   if (promptText.some((text) => imageReference.test(text))) {
     throw new Error(`Unexpected image reference in prompt: ${data.topic_code}`);

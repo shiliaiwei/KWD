@@ -2,6 +2,8 @@ import roadSigns from "@/data/road-signs.json";
 import signImageVersions from "@/data/sign-image-versions.json";
 export { signHref } from "@/lib/urls";
 
+type Character = { name: string; role: string; prompt: string };
+
 export type RoadSign = {
   index: number;
   sign_metadata: {
@@ -18,8 +20,10 @@ export type RoadSign = {
     };
   };
   cast: {
-    instructor: { name: string; role: string; prompt: string };
-    child: { name: string; role: string; prompt: string };
+    instructor: Character | null;
+    child: Character;
+    supporting_children: Character[];
+    animals: Character[];
   };
   environment: { name: string; description: string };
   master_video_prompt: string;

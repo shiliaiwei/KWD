@@ -46,6 +46,7 @@ export default async function SignPage({ params }: Props) {
 
   const data = sign.sign_metadata;
   const imageUrl = getSignImageUrl(sign);
+  const { instructor, child, supporting_children, animals } = sign.cast;
   const position = signs.indexOf(sign);
   const previous = signs[position - 1];
   const next = signs[position + 1];
@@ -148,10 +149,20 @@ export default async function SignPage({ params }: Props) {
           <div className="resource-card">
             <h3>ព័ត៌មានផលិតកម្ម</h3>
             <dl>
-              <dt>អ្នកណែនាំ</dt>
-              <dd>{sign.cast.instructor.name}</dd>
-              <dt>តួលេងកុមារ</dt>
-              <dd>{sign.cast.child.name}</dd>
+              {instructor && (
+                <>
+                  <dt>អ្នកណែនាំ</dt>
+                  <dd>{instructor.name}</dd>
+                </>
+              )}
+              <dt>តួអង្គកុមារ</dt>
+              <dd>{[child, ...supporting_children].map(({ name }) => name).join(", ")}</dd>
+              {animals.length > 0 && (
+                <>
+                  <dt>តួអង្គសត្វ</dt>
+                  <dd>{animals.map(({ name }) => name).join(", ")}</dd>
+                </>
+              )}
               <dt>ទីកន្លែង</dt>
               <dd>{sign.environment.name}</dd>
             </dl>

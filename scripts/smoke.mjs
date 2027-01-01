@@ -61,6 +61,28 @@ try {
       assert.ok(image.endsWith("/" + stop.sign_metadata.media.primary_image_code));
       assert.equal(await page.locator('script[type="application/ld+json"]').count(), 1);
 
+      const production = page.locator(".resource-card").last();
+      assert.equal(stop.cast.instructor, null);
+      assert.equal(await production.getByText("អ្នកណែនាំ").count(), 0);
+      const policeScene = signs.find(({ cast }) =>
+        cast.instructor?.role === "Traffic police officer" &&
+        cast.supporting_children.length >= 2 && cast.animals.length > 0
+      );
+      assert.ok(policeScene);
+      await page.goto(`${baseUrl}/signs/${policeScene.sign_metadata.topic_code.toLowerCase()}/`);
+      const { instructor, child, supporting_children, animals } = policeScene.cast;
+      assert.deepEqual(await production.locator("dd").allTextContents(), [
+        instructor.name,
+        [child, ...supporting_children].map(({ name }) => name).join(", "),
+        animals.map(({ name }) => name).join(", "),
+        policeScene.environment.name,
+      ]);
+      assert.deepEqual(await page.locator(".speaker-name").allTextContents(),
+        policeScene.synchronized_dialogue_script.lines.map(({ speaker }) => speaker)
+      );
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      assert.equal(errors.length, 0);
+
       await page.goto(`${baseUrl}/privacy/`);
       assert.match(await page.locator("h1").innerText(), /ឯកជនភាព/);
     }
