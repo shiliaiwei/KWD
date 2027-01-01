@@ -2,6 +2,10 @@
 
 A static Khmer road sign catalog built with Kotlin/JS. It displays 247 signs in 15 categories, with search, filtering, pagination, saved signs, detail pages, prompt and JSON views, copying, and PNG downloads. The sign records remain in `data/road-signs.json`.
 
+The catalog has a three-action navigation pill for Catalog, Saved, and Menu. Menu includes Privacy and Settings. Settings can hide English descriptions and reduce motion; the choices remain in browser local storage. Typography follows role-based tokens for Khmer content and display, English, numbers, and code. The [navigation and typography specification](docs/design/navigation-typography.md) records the component states and exact values.
+
+Bookmark controls on sign cards and detail pages use a lift-and-flip animation built with [Hang Time UI](https://github.com/finktheartist/hang-time-ui) by Justin Finkelman. The animation is muted by default; saving and removing signs still uses the site's existing local storage. The upstream core and its license, font license, Three.js license, and sound credits are kept in `public/hang-time/`.
+
 ## Build and run
 
 Requires Node.js 22 and Java 17 or newer. On Linux and macOS, the build downloads and verifies Eclipse Temurin 21 when Java is unavailable. The Gradle wrapper downloads Gradle automatically.

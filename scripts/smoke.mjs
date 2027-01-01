@@ -42,6 +42,7 @@ try {
     if (width === 390) {
       const firstCode = await page.locator(".sign-card .sign-code").first().innerText();
       await page.locator(".sign-card .save-button").first().click();
+      await page.waitForFunction((code) => JSON.parse(localStorage.getItem("kwd-saved-signs") || "[]").includes(code), firstCode);
       await page.reload();
       await page.locator(".category-chip").first().waitFor();
       await page.getByRole("button", { name: "បង្ហាញសញ្ញាដែលបានរក្សាទុក" }).click();
@@ -53,7 +54,16 @@ try {
       assert.equal(await page.locator(".sign-card").count(), 24);
 
       await page.getByRole("button", { name: /សញ្ញាព្រមាន/ }).click();
-      assert.match(await page.locator(".result-count").innerText(), /៤៩/);
+      assert.match(await page.locator(".result-count").innerText(), /49/);
+
+      await page.getByRole("button", { name: "បើកម៉ឺនុយ" }).click();
+      await page.getByRole("button", { name: "ការកំណត់", exact: true }).last().click();
+      assert.equal(await page.locator(".quick-action.is-settings").count(), 1);
+      await page.getByRole("button", { name: "បង្ហាញអត្ថបទអង់គ្លេស" }).click();
+      assert.equal(await page.locator("html.hide-english-names").count(), 1);
+      await page.reload();
+      await page.locator(".category-chip").first().waitFor();
+      assert.equal(await page.locator("html.hide-english-names").count(), 1);
 
       await page.goto(`${baseUrl}/signs/pw03-r3-01/`);
       await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -63,6 +73,7 @@ try {
       assert.equal((await page.locator(".disclosure-content small[lang='en']").count()) > 0, true);
       assert.equal(await page.locator(".code-block").count(), 1);
       assert.equal(await page.locator(".raw-json").count(), 1);
+      assert.equal((await page.locator(".raw-json .code-key").count()) > 0, true);
       const stop = signs.find((sign) => sign.sign_metadata.topic_code === "PW03-R3-01");
       assert.deepEqual(JSON.parse(await page.locator(".raw-json").textContent()), stop);
       assert.equal(await page.locator(".code-block").textContent(), stop.master_video_prompt);
@@ -79,6 +90,7 @@ try {
       );
       assert.ok(policeScene);
       await page.goto(`${baseUrl}/signs/${policeScene.sign_metadata.topic_code.toLowerCase()}/`);
+      await page.locator(".resource-card").last().waitFor();
       const { instructor, child, supporting_children, animals } = policeScene.cast;
       assert.deepEqual(await production.locator("dd").allTextContents(), [
         instructor.name,
@@ -101,6 +113,7 @@ try {
   await staticPage.goto(`${baseUrl}/signs/pw03-r3-01/`);
   assert.equal(await staticPage.locator("h1").count(), 1);
   assert.equal(await staticPage.locator('script[type="application/ld+json"]').count(), 1);
+  assert.equal((await staticPage.locator(".raw-json .code-key").count()) > 0, true);
   await staticPage.close();
   console.log(`Smoke checks passed for ${baseUrl}`);
 } finally {
