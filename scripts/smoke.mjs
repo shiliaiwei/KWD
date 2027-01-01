@@ -14,6 +14,7 @@ try {
   assert.equal(response.status, 200);
   const signs = await response.json();
   assert.equal(signs.length, 247);
+  assert.doesNotMatch(JSON.stringify(signs), /primary_image_url|https?:\/\//i);
   assert.equal(new Set(signs.map((sign) => sign.sign_metadata.sub_group)).size, 15);
 
   for (const width of [390, 768, 1440]) {
@@ -53,6 +54,11 @@ try {
       assert.equal((await page.locator(".disclosure-content small[lang='en']").count()) > 0, true);
       assert.equal(await page.locator(".code-block").count(), 1);
       assert.equal(await page.locator(".raw-json").count(), 1);
+      const stop = signs.find((sign) => sign.sign_metadata.topic_code === "PW03-R3-01");
+      assert.deepEqual(JSON.parse(await page.locator(".raw-json").textContent()), stop);
+      assert.equal(await page.locator(".code-block").textContent(), stop.master_video_prompt);
+      const image = await page.locator(".detail-visual img").getAttribute("src");
+      assert.ok(image.endsWith("/" + stop.sign_metadata.media.primary_image_code));
       assert.equal(await page.locator('script[type="application/ld+json"]').count(), 1);
 
       await page.goto(`${baseUrl}/privacy/`);

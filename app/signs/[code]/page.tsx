@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Copy } from "@keyline-icons/react/two-tone";
 import { CopyButton } from "@/components/copy-button";
 import { DownloadImageButton } from "@/components/download-image-button";
-import { categoryLabels, getSign, signs } from "@/lib/signs";
+import { categoryLabels, getSign, getSignImageUrl, signs } from "@/lib/signs";
 import { signHref } from "@/lib/urls";
 import { khmerNumber } from "@/lib/format";
 
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: data.name_km,
       description: data.description_km,
-      images: [{ url: data.media.primary_image_url, alt: data.name_km }],
+      images: [{ url: getSignImageUrl(sign), alt: data.name_km }],
     },
   };
 }
@@ -45,6 +45,7 @@ export default async function SignPage({ params }: Props) {
   }
 
   const data = sign.sign_metadata;
+  const imageUrl = getSignImageUrl(sign);
   const position = signs.indexOf(sign);
   const previous = signs[position - 1];
   const next = signs[position + 1];
@@ -55,7 +56,7 @@ export default async function SignPage({ params }: Props) {
     alternateName: data.name_en,
     description: data.description_km,
     identifier: data.topic_code,
-    image: data.media.primary_image_url,
+    image: imageUrl,
     url: `https://weikwd.pages.dev${signHref(data.topic_code)}`,
     inDefinedTermSet: "https://weikwd.pages.dev/",
   };
@@ -94,7 +95,7 @@ export default async function SignPage({ params }: Props) {
       <div className="detail-layout">
         <div className="detail-visual">
           <img
-            src={data.media.primary_image_url}
+            src={imageUrl}
             alt={data.name_km}
             draggable={false}
             width="300"
@@ -120,7 +121,7 @@ export default async function SignPage({ params }: Props) {
             <CopyButton text={sign.master_video_prompt} label="ចម្លង Prompt" />
             <DownloadImageButton
               code={data.topic_code}
-              sourceUrl={data.media.primary_image_url}
+              sourceUrl={imageUrl}
             />
           </div>
         </div>

@@ -1,4 +1,5 @@
 import roadSigns from "@/data/road-signs.json";
+import signImageVersions from "@/data/sign-image-versions.json";
 export { signHref } from "@/lib/urls";
 
 export type RoadSign = {
@@ -12,7 +13,6 @@ export type RoadSign = {
     description_km: string;
     media: {
       primary_image_code: string;
-      primary_image_url: string;
       audio_en_code: string;
       audio_km_code: string;
     };
@@ -38,6 +38,16 @@ export type SignSummary = {
 };
 
 export const signs = roadSigns as RoadSign[];
+
+// Keep display URLs out of the records used for copy and JSON export.
+const imageVersions: Record<string, number> = signImageVersions;
+
+export function getSignImageUrl(sign: RoadSign) {
+  const file = sign.sign_metadata.media.primary_image_code;
+  const version = imageVersions[file];
+  if (!version) throw new Error(`Missing image version for ${file}`);
+  return `https://res.cloudinary.com/dpgivqzrl/image/upload/v${version}/${file}`;
+}
 
 export const categoryLabels: Record<string, string> = {
   "Warning Signs": "សញ្ញាព្រមាន",
@@ -73,7 +83,7 @@ export const summaries: SignSummary[] = signs
     group: sign.sign_metadata.sub_group,
     nameKm: sign.sign_metadata.name_km,
     nameEn: sign.sign_metadata.name_en,
-    imageUrl: sign.sign_metadata.media.primary_image_url,
+    imageUrl: getSignImageUrl(sign),
   }))
   .sort((a, b) => {
     const aPosition = featuredCodes.indexOf(a.code);

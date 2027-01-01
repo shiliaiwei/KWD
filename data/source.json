@@ -2,5 +2,7 @@
   "source": "https://weidesignrule.pages.dev/",
   "importedAt": "2026-12-29T09:43:12.485Z",
   "count": 247,
-  "sha256": "7b1b5d4aa5d14b97e3fb3dc30b10320922e6597ea7bc7483ac87c7e0f890a441"
+  "importedSha256": "7b1b5d4aa5d14b97e3fb3dc30b10320922e6597ea7bc7483ac87c7e0f890a441",
+  "sha256": "5448f19fc15cfe4423a778afa2603a883375e2931ba71d68925ee415cbe29c6e",
+  "imageVersionsSha256": "9c17504800b707b953ac29230c1daf7a40f7e3da1817d13e2d2592cac4a0826f"
 }
