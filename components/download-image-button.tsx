@@ -1,16 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Download } from "@keyline-icons/react/two-tone";
+import { initHumanInteractionGuard, isVerifiedHumanAction } from "@/lib/human-guard";
 
 type Props = { code: string; sourceUrl: string };
 
 export function DownloadImageButton({ code, sourceUrl }: Props) {
   const [busy, setBusy] = useState(false);
 
-  async function download() {
-    if (!isHumanUser()) {
-      console.warn("Download restricted to human users");
+  useEffect(() => {
+    initHumanInteractionGuard();
+  }, []);
+
+  async function download(event: MouseEvent<HTMLButtonElement>) {
+    if (!isVerifiedHumanAction(event)) {
       return;
     }
 
@@ -28,19 +32,23 @@ export function DownloadImageButton({ code, sourceUrl }: Props) {
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 4000);
     } catch {
-      window.open(sourceUrl, "_blank", "noopener,noreferrer");
+      // Blocked or unavailable; do not bypass download restriction.
     } finally {
       setBusy(false);
     }
   }
 
-  function isHumanUser(): boolean {
-    if (typeof navigator === "undefined") return false;
-    const isBot = /bot|crawler|spider|scraper|curl|wget|python|java(?!script)|perl|php|ruby|go|rust|c\+\+|c#|javascript|fetch|axios/i.test(navigator.userAgent);
-    if (isBot) return false;
-    const hasInteracted = sessionStorage.getItem("user-interaction") === "true";
-    return hasInteracted;
-  }
-
-  return <button className="action-button" type="button" onClick={download} disabled={busy} aria-label="ទាញយករូបភាព PNG" title="ទាញយករូបភាព PNG"><Download /><span>{busy ? "កំពុងទាញយក" : "ទាញយក PNG"}</span></button>;
+  return (
+    <button
+      className="action-button"
+      type="button"
+      onClick={download}
+      disabled={busy}
+      aria-label="ទាញយករូបភាព PNG"
+      title="ទាញយករូបភាព PNG"
+    >
+      <Download />
+      <span>{busy ? "កំពុងទាញយក" : "ទាញយក PNG"}</span>
+    </button>
+  );
 }
