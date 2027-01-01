@@ -14,6 +14,18 @@ npm run start
 
 `npm run build` validates the source data, compiles Kotlin/JS, and writes the static site to `out/`. `npm run start` serves `out/` locally with Wrangler Pages. Cloudflare Pages should use `npm run build` and `out` as its output directory.
 
+## Data and Hugging Face
+
+The website does not fetch data from Hugging Face. The build copies `data/road-signs.json` and `data/sign-image-versions.json` into the static site, and sign images load from Cloudinary. The following datasets belong to the `shiliaiwei` Hugging Face account (inventory checked 2027-01-01):
+
+| Dataset | Visibility | Contents |
+| --- | --- | --- |
+| [cambodia-road-safety](https://huggingface.co/datasets/shiliaiwei/cambodia-road-safety) | Private | A 247-sign master JSON file, a prompt text file, and JSON/text pairs for 15 sign categories. |
+| [road-sign-videos](https://huggingface.co/datasets/shiliaiwei/road-sign-videos) | Public | 4,416 MP4 files: 3,461 in the English pool and 955 in the Khmer pool. |
+| [road-sign-tube](https://huggingface.co/datasets/shiliaiwei/road-sign-tube) | Private | Mostly folder placeholders and platform manifests, plus scripts and one MP4. |
+
+All 247 sign codes in the Hugging Face master also appear in the website data, but the record contents differ. There is no automatic sync, and the website does not load the Hugging Face videos.
+
 ## Project layout
 
 - `src/jsMain/kotlin/Main.kt`: Kotlin browser UI and interactions.
