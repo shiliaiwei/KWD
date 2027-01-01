@@ -23,7 +23,7 @@ try {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
-    await page.locator(".sign-card").first().waitFor();
+    await page.locator(".category-chip").first().waitFor();
     assert.equal(await page.locator(".sign-card").count(), 24);
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
@@ -40,6 +40,15 @@ try {
     assert.equal(errors.length, 0);
 
     if (width === 390) {
+      const firstCode = await page.locator(".sign-card .sign-code").first().innerText();
+      await page.locator(".sign-card .save-button").first().click();
+      await page.reload();
+      await page.locator(".category-chip").first().waitFor();
+      await page.getByRole("button", { name: "បង្ហាញសញ្ញាដែលបានរក្សាទុក" }).click();
+      assert.equal(await page.locator(".sign-card").count(), 1);
+      assert.equal(await page.locator(".sign-card .sign-code").innerText(), firstCode);
+      await page.getByRole("button", { name: "បង្ហាញសញ្ញាទាំងអស់" }).click();
+
       await page.getByRole("button", { name: "2", exact: true }).click();
       assert.equal(await page.locator(".sign-card").count(), 24);
 
@@ -88,6 +97,11 @@ try {
     }
     await page.close();
   }
+  const staticPage = await browser.newPage({ javaScriptEnabled: false });
+  await staticPage.goto(`${baseUrl}/signs/pw03-r3-01/`);
+  assert.equal(await staticPage.locator("h1").count(), 1);
+  assert.equal(await staticPage.locator('script[type="application/ld+json"]').count(), 1);
+  await staticPage.close();
   console.log(`Smoke checks passed for ${baseUrl}`);
 } finally {
   await browser.close();

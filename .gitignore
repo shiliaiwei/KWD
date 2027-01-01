@@ -8,3 +8,9 @@ public/road-signs.json
 AGENTS.md
 .env*
 *.tsbuildinfo
+.gradle/
+.kotlin/
+build/
+kotlin-js-store/
+.jdk/
+.wrangler/
