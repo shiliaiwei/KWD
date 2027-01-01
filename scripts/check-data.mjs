@@ -9,6 +9,7 @@ const source = JSON.parse(readFileSync("data/source.json", "utf8"));
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 const codes = new Set(signs.map((sign) => sign.sign_metadata.topic_code));
 const groups = new Set(signs.map((sign) => sign.sign_metadata.sub_group));
+const imageReference = /\b(?:reference|attached|uploaded|provided|input|source) images?\b|\(image [a-z]\)|\.(?:svg|png|jpe?g|webp)\b/i;
 
 if (signs.length !== 247 || source.count !== signs.length) throw new Error("Sign count changed");
 if (codes.size !== signs.length) throw new Error("Duplicate topic code found");
@@ -27,6 +28,15 @@ for (const sign of signs) {
   if (!sign.master_video_prompt || !sign.synchronized_dialogue_script?.lines?.length) {
     throw new Error(`Incomplete sign: ${data.topic_code}`);
   }
+  const promptText = [
+    sign.master_video_prompt,
+    sign.cast.instructor.prompt,
+    sign.cast.child.prompt,
+    ...sign.synchronized_dialogue_script.lines.flatMap(({ action, dialogue }) => [action, dialogue]),
+  ];
+  if (promptText.some((text) => imageReference.test(text))) {
+    throw new Error(`Unexpected image reference in prompt: ${data.topic_code}`);
+  }
 }
 if (sha256(serialized) !== source.sha256) throw new Error("Road safety source hash changed");
 if (sha256(versionData) !== source.imageVersionsSha256) throw new Error("Image versions hash changed");
@@ -37,7 +47,7 @@ if (process.argv.includes("--live")) {
   const html = await response.text();
   const match = html.match(/var ROAD_SIGNS = (\[[\s\S]*?\]);\s*<\/script>/);
   if (!match) throw new Error("Live road safety data not found");
-  // The original import included image URLs. Compare it before the URL removal.
+  // Check the original import independently of edits to the prompts.
   if (sha256(JSON.stringify(JSON.parse(match[1]))) !== source.importedSha256) {
     throw new Error("Live road safety data no longer matches the imported snapshot");
   }
