@@ -1,3 +1,2 @@
-legacy-site/** linguist-generated=true
-rust/site/** linguist-generated=true
+site/** linguist-generated=true
 *.rs linguist-language=Rust
